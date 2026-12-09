@@ -42,6 +42,8 @@ export async function saveLibrarySort(input: { sort: string; dir: string }): Pro
       .update({ library_sort: parsed.data.sort, library_sort_dir: parsed.data.dir })
       .eq("id", user.id);
     if (error) return { ok: false, error: "Could not save the sort." };
+    // Drops the client router cache (staleTimes.dynamic) so the Library tab shows the new sort, not a cached page.
+    revalidatePath("/library");
     return { ok: true };
   } catch {
     return { ok: false, error: "Could not save the sort." };

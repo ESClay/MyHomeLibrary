@@ -5,16 +5,16 @@ import { expect, test, type Page } from "@playwright/test";
  * features unlock. It makes no Claude, eBay, Hardcover or Google calls and writes nothing but the one entitlement it toggles.
  *
  * Needs two accounts on a database with the access-control migration applied:
- *   E2E_EMAIL / E2E_PASSWORD         an ordinary account in a library it can edit, which must NOT have full access when the run starts
+ *   E2E_NOACCESS_EMAIL / E2E_NOACCESS_PASSWORD   an ordinary account in a library it can edit, which must NOT have full access when the run starts
  *   E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD   an app admin (a row in app_admins)
  * Without all four the spec skips. It revokes the ordinary account's access again at the end, so a rerun starts the same way.
  */
-const email = process.env.E2E_EMAIL;
-const password = process.env.E2E_PASSWORD;
+const email = process.env.E2E_NOACCESS_EMAIL;
+const password = process.env.E2E_NOACCESS_PASSWORD;
 const adminEmail = process.env.E2E_ADMIN_EMAIL;
 const adminPassword = process.env.E2E_ADMIN_PASSWORD;
 
-test.skip(!email || !password || !adminEmail || !adminPassword, "Set E2E_EMAIL, E2E_PASSWORD, E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD to run the access checks.");
+test.skip(!email || !password || !adminEmail || !adminPassword, "Set E2E_NOACCESS_EMAIL, E2E_NOACCESS_PASSWORD, E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD to run the access checks.");
 // The grant is shared state, so the steps run in order on one worker.
 test.describe.configure({ mode: "serial" });
 
@@ -61,8 +61,8 @@ test("without full access the paid features are locked", async ({ page }) => {
   await page.goto("/add/photo");
   await expect(page.getByText("Full access needed").first()).toBeVisible();
 
-  await page.goto("/discover");
-  await expect(page.getByRole("region", { name: "For you" }).getByText("Full access needed")).toBeVisible();
+  await page.goto("/discover?tab=you");
+  await expect(page.getByRole("tabpanel", { name: "For you" }).getByText("Full access needed")).toBeVisible();
   await expect(page.getByRole("button", { name: /Refresh|Find books/ })).toHaveCount(0);
 
   // The admin page does not exist for an ordinary account.
@@ -81,8 +81,9 @@ test("an admin grants full access and the features unlock", async ({ page }) => 
   await expect(page.locator('[data-locked="photo"]')).toHaveCount(0);
   await expect(page.getByTestId("open-only-note")).toHaveCount(0);
 
-  await page.goto("/discover");
-  await expect(page.getByRole("region", { name: "For you" }).getByText("Full access needed")).toHaveCount(0);
+  await page.goto("/discover?tab=you");
+  await expect(page.getByRole("tabpanel", { name: "For you" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "For you" }).getByText("Full access needed")).toHaveCount(0);
 });
 
 test("the admin revokes it again", async ({ page }) => {

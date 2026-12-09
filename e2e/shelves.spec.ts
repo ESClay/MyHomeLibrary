@@ -38,7 +38,7 @@ test("create a shelf, add a book from its page, see it on Shelves and reorder th
   await page.goto("/add");
   await page.getByRole("button", { name: "Enter a book by hand" }).click();
   const add = page.getByRole("dialog");
-  await add.getByLabel("Title").fill(title);
+  await add.getByLabel("Title", { exact: true }).fill(title);
   await add.getByLabel("Authors").fill("Test Author");
   await add.getByRole("button", { name: "Add to my shelf" }).click();
   await page.waitForURL(/\/books\/[0-9a-f-]{36}$/);
@@ -77,5 +77,5 @@ test("create a shelf, add a book from its page, see it on Shelves and reorder th
   expect(await names()).toEqual([second, first]);
 
   await page.reload();
-  expect(await names()).toEqual([second, first]);
+  await expect.poll(names).toEqual([second, first]);
 });

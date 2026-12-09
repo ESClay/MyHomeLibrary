@@ -44,7 +44,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-10 min-w-16 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors duration-[var(--dur-fast)]",
+            "h-11 min-w-16 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors duration-[var(--dur-fast)]",
             value === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
