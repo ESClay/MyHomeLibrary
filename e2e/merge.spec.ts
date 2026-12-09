@@ -23,10 +23,11 @@ test("select two books, merge them, and one book with both copies remains", asyn
 
   // A viewer has no Merge button: probe with two books already on screen, changing nothing.
   await page.getByRole("button", { name: "Select", exact: true }).click();
-  const links = page.locator('a[href^="/books/"]');
-  await expect(links.first()).toBeVisible();
-  await links.nth(0).click();
-  await links.nth(1).click();
+  // In select mode a tile is a toggle button, not a link.
+  const tiles = page.locator("li > button[aria-pressed]");
+  await expect(tiles.first()).toBeVisible();
+  await tiles.nth(0).click();
+  await tiles.nth(1).click();
   const canMerge = await page.getByRole("button", { name: "Merge", exact: true }).isVisible();
   test.skip(!canMerge, "This account cannot merge (viewer): use an owner or editor.");
   await page.getByRole("button", { name: "Done", exact: true }).click();
@@ -36,7 +37,7 @@ test("select two books, merge them, and one book with both copies remains", asyn
     await page.goto("/add");
     await page.getByRole("button", { name: "Enter a book by hand" }).click();
     const sheet = page.getByRole("dialog");
-    await sheet.getByLabel("Title").fill(title);
+    await sheet.getByLabel("Title", { exact: true }).fill(title);
     await sheet.getByLabel("Authors").fill("Merge Tester");
     await sheet.getByRole("button", { name: "Add to my shelf" }).click();
     if (n === 1) {
@@ -50,8 +51,8 @@ test("select two books, merge them, and one book with both copies remains", asyn
   await page.goto(`/library?q=${encodeURIComponent(title)}`);
   await expect(page.locator('a[href^="/books/"]')).toHaveCount(2);
   await page.getByRole("button", { name: "Select", exact: true }).click();
-  await page.locator('a[href^="/books/"]').nth(0).click();
-  await page.locator('a[href^="/books/"]').nth(1).click();
+  await tiles.nth(0).click();
+  await tiles.nth(1).click();
   await page.getByRole("button", { name: "Merge", exact: true }).click();
 
   const sheet = page.getByRole("dialog", { name: "Merge books" });

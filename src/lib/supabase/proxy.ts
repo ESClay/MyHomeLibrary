@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { devAutoSigninEnabled, devAutoSigninSkipsPath } from "@/lib/dev-auto-signin";
 import { getSupabaseEnv } from "./env";
 
 /** Paths reachable without a session. Everything else requires sign-in. */
@@ -33,8 +34,28 @@ export async function updateSession(request: NextRequest) {
 
   // Do not run code between createServerClient and getClaims().
   const { data } = await supabase.auth.getClaims();
-  const signedIn = Boolean(data?.claims);
+  let signedIn = Boolean(data?.claims);
   const { pathname, search } = request.nextUrl;
+
+  // Local design/QA only (see src/lib/dev-auto-signin.ts): sign the seeded test owner in so a cookie-less headless browser
+  // lands on the app. The session cookies go on this response (setAll above) and on the request, so this very render is signed in.
+  if (
+    !signedIn &&
+    !devAutoSigninSkipsPath(pathname) &&
+    devAutoSigninEnabled({
+      nodeEnv: process.env.NODE_ENV,
+      flag: process.env.DEV_AUTO_SIGNIN,
+      supabaseUrl: env.url,
+      requestHost: request.headers.get("host"),
+    })
+  ) {
+    const email = process.env.DEV_AUTO_SIGNIN_EMAIL;
+    const password = process.env.DEV_AUTO_SIGNIN_PASSWORD;
+    if (email && password) {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      signedIn = !error;
+    }
+  }
 
   if (!signedIn && !isPublic(pathname)) {
     const url = request.nextUrl.clone();

@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     // A cover never changes at a given URL (changing it saves a new URL), so keep optimized copies for 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // The dev-only "N" badge covers the Library tab in the mobile bottom bar and swallows taps.
+  devIndicators: false,
   experimental: {
     // Reuse a visited dynamic page for 30 s on navigation. Server actions that revalidate or set cookies clear it.
     staleTimes: { dynamic: 30 },
