@@ -427,7 +427,7 @@ export function LibraryBrowser({
           )}
         </section>
       )}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 -mx-4 flex flex-col gap-1 bg-background/95 px-4 pt-1.5 pb-2 backdrop-blur after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-gradient-to-b after:from-background/90 after:to-transparent md:top-0 md:-mx-10 md:px-10 md:pt-2">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 -mx-4 flex flex-col gap-3 bg-background/95 px-4 pt-1.5 pb-2 backdrop-blur after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-gradient-to-b after:from-background/90 after:to-transparent md:top-0 md:-mx-10 md:px-10 md:pt-2">
       <div className="flex gap-2">
         <form role="search" className="relative flex-1" onSubmit={(e) => e.preventDefault()}>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -462,7 +462,7 @@ export function LibraryBrowser({
         role="group"
         aria-label="My reading status"
         style={{ "--fade-l": chipMore.left ? "2.5rem" : "0px", "--fade-r": chipMore.right ? "3.5rem" : "0px" } as React.CSSProperties}
-        className="flex snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 [mask-image:linear-gradient(to_right,transparent_0,black_var(--fade-l),black_calc(100%-var(--fade-r)),transparent_100%)] [scrollbar-width:none] md:px-0 md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto py-1 overscroll-x-contain px-4 [mask-image:linear-gradient(to_right,transparent_0,black_var(--fade-l),black_calc(100%-var(--fade-r)),transparent_100%)] [scrollbar-width:none] md:px-0 md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
       >
         {STATUS_CHIPS.map((c) => {
           const active = (params.my ?? null) === c.value;
@@ -473,8 +473,8 @@ export function LibraryBrowser({
               aria-pressed={active}
               onClick={() => go({ my: c.value })}
               className={cn(
-                "inline-flex h-11 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color] duration-[var(--dur-fast)] outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                active ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card text-foreground hover:border-foreground/40 hover:bg-accent",
+                "relative inline-flex h-9 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-[background-color,color] duration-[var(--dur-fast)] outline-none select-none before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent",
               )}
             >
               {c.status && <StatusGlyph status={c.status} className="size-3.5" />}
@@ -499,7 +499,7 @@ export function LibraryBrowser({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
-        <p role="status" aria-live="polite" className={cn("order-first basis-full max-sm:pt-2 text-xs text-muted-foreground transition-opacity sm:order-none sm:mr-auto sm:basis-auto sm:text-sm", pending && "opacity-50")}>
+        <p role="status" aria-live="polite" className={cn("order-first basis-full text-xs text-muted-foreground transition-opacity sm:order-none sm:mr-auto sm:basis-auto sm:text-sm", pending && "opacity-50")}>
           {total === librarySize ? `${total} ${total === 1 ? "book" : "books"}` : `${total} of ${librarySize} books`}
         </p>
         <label className="flex min-w-0 flex-1 items-center gap-2 text-sm sm:flex-none [&>div]:min-w-0 [&>div]:flex-1 sm:[&>div]:w-44 sm:[&>div]:flex-none">
