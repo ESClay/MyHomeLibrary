@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { bulkSetCopyFields, bulkSetStatus } from "@/app/(app)/library/bulk-actions";
+import { bulkSetCopyFields, bulkSetOwnership, bulkSetStatus } from "@/app/(app)/library/bulk-actions";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/books/constants";
 
 const LEAVE = "";
+type OwnershipChoice = "owned" | "wishlist";
 
 /**
  * Change my status, format and condition on the selected books in one go. Each field starts on "Leave as is", and only
@@ -41,13 +42,15 @@ export function BulkEditSheet({
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<Status | typeof LEAVE>(LEAVE);
+  const [ownership, setOwnership] = useState<OwnershipChoice | typeof LEAVE>(LEAVE);
   const [format, setFormat] = useState<Format | typeof LEAVE>(LEAVE);
   const [condition, setCondition] = useState<Condition | typeof LEAVE>(LEAVE);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const copySet = canEditCopies && (format !== LEAVE || condition !== LEAVE);
-  const changes = (status !== LEAVE ? 1 : 0) + (copySet ? 1 : 0);
+  const ownSet = canEditCopies && ownership !== LEAVE;
+  const changes = (status !== LEAVE ? 1 : 0) + (copySet ? 1 : 0) + (ownSet ? 1 : 0);
   const count = bookIds.length;
 
   function submit() {
@@ -59,6 +62,12 @@ export function BulkEditSheet({
         const res = await bulkSetStatus({ libraryId, bookIds, status });
         if (res.ok) messages.push(`Set ${STATUS_LABEL[status].toLowerCase()} on ${res.updated} ${res.updated === 1 ? "book" : "books"}.`);
         else failed = res.error;
+      }
+      if (!failed && ownSet) {
+        const res = await bulkSetOwnership({ libraryId, bookIds, ownership });
+        if (res.ok) {
+          messages.push(`Moved ${res.updated} ${res.updated === 1 ? "book" : "books"} to ${ownership === "owned" ? "owned" : "the wishlist"}.${res.skippedBorrowed ? ` Skipped ${res.skippedBorrowed} borrowed.` : ""}`);
+        } else failed = res.error;
       }
       if (!failed && copySet) {
         const res = await bulkSetCopyFields({
@@ -95,6 +104,15 @@ export function BulkEditSheet({
               ))}
             </NativeSelect>
           </Field>
+          {canEditCopies && (
+            <Field label="Owned or wishlist" note="Borrowed books are skipped.">
+              <NativeSelect value={ownership} onChange={(e) => setOwnership(e.target.value as OwnershipChoice | typeof LEAVE)} disabled={pending}>
+                <option value={LEAVE}>Leave as is</option>
+                <option value="owned">Owned</option>
+                <option value="wishlist">Wishlist</option>
+              </NativeSelect>
+            </Field>
+          )}
           {canEditCopies && (
             <fieldset className="flex flex-col gap-5 border-t border-border pt-5">
               <legend className="eyebrow -mt-[1.6rem] bg-card pr-3 text-gilt">The copy on the shelf</legend>

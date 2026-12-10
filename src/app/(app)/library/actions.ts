@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { canEdit } from "@/lib/books/access";
-import { loadLibraryPageItems } from "@/lib/books/data";
+import { MAX_BULK_BOOKS } from "@/lib/books/bulk";
+import { loadLibraryPageIds, loadLibraryPageItems } from "@/lib/books/data";
 import { PAGE_SIZE, SORTS, parseLibraryParams, paramsToRaw, type LibraryItem, type LibraryParams } from "@/lib/books/library-query";
 import { getLibraryContext, requireUser } from "@/lib/library";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +26,19 @@ export async function loadLibraryPage(input: { libraryId: string; params: Librar
     return { ok: true, items, hasMore: offset + PAGE_SIZE < total, total };
   } catch {
     return { ok: false, error: "Could not load more books." };
+  }
+}
+
+/** The ids of every book matching the filters (not only the loaded page), up to MAX_BULK_BOOKS, for "Select all matching". */
+export async function loadMatchingIds(input: { libraryId: string; params: LibraryParams }): Promise<{ ok: true; ids: string[]; total: number } | { ok: false; error: string }> {
+  try {
+    const { libraries } = await getLibraryContext();
+    if (!libraries.some((l) => l.id === input.libraryId)) return { ok: false, error: "That library is not yours." };
+    const params = parseLibraryParams(paramsToRaw(input.params));
+    const { ids, total } = await loadLibraryPageIds(input.libraryId, params, { limit: MAX_BULK_BOOKS });
+    return { ok: true, ids, total };
+  } catch {
+    return { ok: false, error: "Could not select the matching books." };
   }
 }
 

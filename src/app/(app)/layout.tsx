@@ -3,7 +3,7 @@ import { SpineRow } from "@/components/shelf";
 import { CreateLibraryForm } from "@/components/create-library-form";
 import { LibrarySwitcher } from "@/components/library-switcher";
 import { Suspense } from "react";
-import { BottomTabs, SidebarNav } from "@/components/nav";
+import { BottomTabs, ProfileLink, SidebarNav } from "@/components/nav";
 import { getLibraryContext } from "@/lib/library";
 import { signOut } from "../(auth)/actions";
 import { Button } from "@/components/ui/button";
@@ -88,6 +88,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="flex h-14 items-center gap-3">
             <BrandMark className="size-8" />
             <LibrarySwitcher libraries={libraries} currentId={current.id} />
+            <ProfileLink />
           </div>
         </header>
         <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:py-10 md:pb-10">
