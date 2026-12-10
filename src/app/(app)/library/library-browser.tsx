@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookCheck, BookmarkPlus, CheckSquare, ChevronRight, LayoutGrid, List, Loader2, Merge, PencilLine, RefreshCw, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
+import { BookCheck, BookmarkPlus, CheckSquare, ChevronRight, LayoutGrid, List, Loader2, Merge, PencilLine, ImagePlus, RefreshCw, Trash2, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
 import { BookGrid, BookList, type ViewMode } from "@/components/book-grid";
 import { AssignSheet } from "@/components/assign-sheet";
 import { BulkEditSheet } from "@/components/bulk-edit-sheet";
+import { DeleteBooksSheet } from "@/components/delete-books-sheet";
 import { MergeSheet } from "@/components/merge-sheet";
 import { MAX_MERGE_BOOKS, MIN_MERGE_BOOKS } from "@/lib/books/merge";
 import { NEW_SHELF, ShelfFormSheet } from "@/components/shelf-form";
@@ -30,6 +31,8 @@ import {
 import {
   LOAN_FILTERS,
   LOAN_FILTER_LABEL,
+  MISSING_FIELDS,
+  MISSING_LABEL,
   SORTS,
   SORT_LABEL,
   activeFilterCount,
@@ -39,16 +42,17 @@ import {
   type LibraryItem,
   type LibraryParams,
   type LoanFilter,
+  type MissingField,
   type Sort,
 } from "@/lib/books/library-query";
 import type { LibraryRole } from "@/lib/library";
-import { rulesFromParams } from "@/lib/shelves/rules";
+import { hasRules as hasShelfRules, rulesFromParams } from "@/lib/shelves/rules";
 import { updateShelf } from "@/app/(app)/shelves/actions";
 import { refreshMetadata } from "@/app/(app)/books/actions";
 import { bulkSetStatus } from "./bulk-actions";
 import { MAX_REFRESH_BOOKS, classifyRefresh, emptyTally, markedReadMessage, refreshSummary } from "@/lib/books/bulk";
 import { LOOKUP_GAP_MS } from "@/lib/calibre/limits";
-import { loadLibraryPage, saveLibrarySort } from "./actions";
+import { loadLibraryPage, loadMatchingIds, saveLibrarySort } from "./actions";
 import { StatusGlyph } from "@/components/status-mark";
 import { clearLeftLibrary, loadFeed, markLeftLibrary, saveFeed, saveLibraryUrl, tabStorage } from "@/lib/books/library-memory";
 import { cn } from "@/lib/utils";
@@ -151,8 +155,9 @@ export function LibraryBrowser({
   const [assign, setAssign] = useState<"add" | "remove" | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [marking, setMarking] = useState(false);
-  const [run, setRun] = useState<{ at: number; total: number } | null>(null);
+  const [run, setRun] = useState<{ at: number; total: number; label: string } | null>(null);
   const stopRun = useRef(false);
   const mounted = useRef(true);
   useEffect(() => {
@@ -168,7 +173,7 @@ export function LibraryBrowser({
   const [fixingAuthor, setFixingAuthor] = useState<AuthorVariantGroup | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [ruleError, setRuleError] = useState<string | null>(null);
-  const hasRules = filters > 0 || !!params.q;
+  const hasRules = hasShelfRules(rulesFromParams(params));
 
   // Pages after the first. Whatever the server sends (new filters, sort or search) starts the list again from its first page.
   const sig = `${JSON.stringify(paramsToRaw(params))}|${total}|${firstPage.map((i) => i.id).join(",")}`;
@@ -333,10 +338,29 @@ export function LibraryBrowser({
     router.refresh();
   }
 
-  /** Pulls metadata for the selection, one book at a time, paced for the catalogue's rate limit. */
-  async function refreshSelected() {
-    const ids = [...selected];
-    if (ids.length === 0 || run) return;
+  /** Selects every book matching the filters, not only the loaded pages (the server caps it at MAX_BULK_BOOKS). */
+  async function selectAllMatching() {
+    setNotice(null);
+    setMarking(true);
+    let res: Awaited<ReturnType<typeof loadMatchingIds>>;
+    try {
+      res = await loadMatchingIds({ libraryId, params });
+    } catch {
+      res = { ok: false, error: "Could not select the matching books." };
+    }
+    if (!mounted.current) return;
+    setMarking(false);
+    if (!res.ok) return setNotice(res.error);
+    setSelected(new Set(res.ids));
+    if (res.total > res.ids.length) setNotice(`First ${res.ids.length} of ${res.total} selected.`);
+  }
+
+  /** Pulls metadata for the selection, one book at a time, paced for the catalogue's rate limit. `findCovers` skips books known (loaded) to have a cover; the refresh itself only ever fills an empty cover. */
+  async function refreshSelected(findCovers = false) {
+    const hasCover = new Set(items.filter((i) => i.coverUrl).map((i) => i.id));
+    const ids = [...selected].filter((id) => !(findCovers && hasCover.has(id)));
+    if (run) return;
+    if (ids.length === 0) return setNotice(findCovers ? "Every selected book already has a cover." : null);
     if (ids.length > MAX_REFRESH_BOOKS) {
       setNotice(`Refresh metadata handles ${MAX_REFRESH_BOOKS} books at a time. You selected ${ids.length}, so narrow the selection and try again.`);
       return;
@@ -352,7 +376,7 @@ export function LibraryBrowser({
         break;
       }
       if (!mounted.current) return;
-      setRun({ at: i + 1, total: ids.length });
+      setRun({ at: i + 1, total: ids.length, label: findCovers ? "Finding covers" : "Refreshing" });
       let outcome: ReturnType<typeof classifyRefresh>;
       try {
         const res = await refreshMetadata(ids[i]);
@@ -400,6 +424,7 @@ export function LibraryBrowser({
     own: null,
     series: null,
     loan: null,
+    missing: null,
     rating: null,
     q: "",
   });
@@ -427,7 +452,7 @@ export function LibraryBrowser({
           )}
         </section>
       )}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 -mx-4 flex flex-col gap-1 bg-background/95 px-4 pt-1.5 pb-2 backdrop-blur after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-gradient-to-b after:from-background/90 after:to-transparent md:top-0 md:-mx-10 md:px-10 md:pt-2">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 -mx-4 flex flex-col gap-3 bg-background/95 px-4 pt-1.5 pb-2 backdrop-blur after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-gradient-to-b after:from-background/90 after:to-transparent md:top-0 md:-mx-10 md:px-10 md:pt-2">
       <div className="flex gap-2">
         <form role="search" className="relative flex-1" onSubmit={(e) => e.preventDefault()}>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -462,7 +487,7 @@ export function LibraryBrowser({
         role="group"
         aria-label="My reading status"
         style={{ "--fade-l": chipMore.left ? "2.5rem" : "0px", "--fade-r": chipMore.right ? "3.5rem" : "0px" } as React.CSSProperties}
-        className="flex snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 [mask-image:linear-gradient(to_right,transparent_0,black_var(--fade-l),black_calc(100%-var(--fade-r)),transparent_100%)] [scrollbar-width:none] md:px-0 md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto py-1 overscroll-x-contain px-4 [mask-image:linear-gradient(to_right,transparent_0,black_var(--fade-l),black_calc(100%-var(--fade-r)),transparent_100%)] [scrollbar-width:none] md:px-0 md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
       >
         {STATUS_CHIPS.map((c) => {
           const active = (params.my ?? null) === c.value;
@@ -473,8 +498,8 @@ export function LibraryBrowser({
               aria-pressed={active}
               onClick={() => go({ my: c.value })}
               className={cn(
-                "inline-flex h-11 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color] duration-[var(--dur-fast)] outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                active ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card text-foreground hover:border-foreground/40 hover:bg-accent",
+                "relative inline-flex h-9 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-[background-color,color] duration-[var(--dur-fast)] outline-none select-none before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent",
               )}
             >
               {c.status && <StatusGlyph status={c.status} className="size-3.5" />}
@@ -499,7 +524,7 @@ export function LibraryBrowser({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
-        <p role="status" aria-live="polite" className={cn("order-first basis-full max-sm:pt-2 text-xs text-muted-foreground transition-opacity sm:order-none sm:mr-auto sm:basis-auto sm:text-sm", pending && "opacity-50")}>
+        <p role="status" aria-live="polite" className={cn("order-first basis-full text-xs text-muted-foreground transition-opacity sm:order-none sm:mr-auto sm:basis-auto sm:text-sm", pending && "opacity-50")}>
           {total === librarySize ? `${total} ${total === 1 ? "book" : "books"}` : `${total} of ${librarySize} books`}
         </p>
         <label className="flex min-w-0 flex-1 items-center gap-2 text-sm sm:flex-none [&>div]:min-w-0 [&>div]:flex-1 sm:[&>div]:w-44 sm:[&>div]:flex-none">
@@ -631,6 +656,14 @@ export function LibraryBrowser({
               </option>
             ))}
           </FilterSelect>
+          <FilterSelect label="Missing" value={params.missing ?? ""} onChange={(v) => go({ missing: (v || null) as MissingField | null })}>
+            <option value="">Nothing in particular</option>
+            {MISSING_FIELDS.map((m) => (
+              <option key={m} value={m}>
+                {MISSING_LABEL[m]}
+              </option>
+            ))}
+          </FilterSelect>
           <FilterSelect
             label="My rating"
             value={params.rating === null ? "" : String(params.rating)}
@@ -754,14 +787,19 @@ export function LibraryBrowser({
 
       {selecting && (
         <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3 shadow-[var(--shadow-card)] md:bottom-4">
-          <div className="flex items-center justify-between gap-3">
-            <p role="status" aria-live="polite" className="text-sm font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p role="status" aria-live="polite" className="text-sm font-medium whitespace-nowrap">
               {selected.size === 0 ? "Tap books to select them" : `${selected.size} selected`}
             </p>
             <div className="flex gap-1">
               <Button type="button" variant="ghost" size="sm" disabled={!!run || marking} onClick={() => setSelected(new Set(items.map((i) => i.id)))}>
                 Select shown
               </Button>
+              {total > items.length && (
+                <Button type="button" variant="ghost" size="sm" disabled={!!run || marking} onClick={() => void selectAllMatching()}>
+                  Select all {total}
+                </Button>
+              )}
               <Button type="button" variant="ghost" size="sm" disabled={selected.size === 0 || !!run || marking} onClick={() => setSelected(new Set())}>
                 Clear
               </Button>
@@ -772,7 +810,7 @@ export function LibraryBrowser({
               <div className="flex items-center justify-between gap-3">
                 <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm font-medium">
                   <RefreshCw aria-hidden className="size-4 animate-spin text-gilt motion-reduce:animate-none" />
-                  Refreshing {run.at} of {run.total}
+                  {run.label} {run.at} of {run.total}
                 </p>
                 <Button type="button" variant="outline" size="sm" onClick={() => (stopRun.current = true)}>
                   Stop
@@ -814,6 +852,16 @@ export function LibraryBrowser({
                   <RefreshCw aria-hidden /> Refresh<span className="sr-only sm:not-sr-only"> metadata</span>
                 </Button>
               )}
+              {canEditBooks && (
+                <Button type="button" variant="outline" className={BAR_SECONDARY} disabled={selected.size === 0 || marking} onClick={() => void refreshSelected(true)}>
+                  <ImagePlus aria-hidden /> Find covers
+                </Button>
+              )}
+              {canEditBooks && (
+                <Button type="button" variant="destructive" className={BAR_SECONDARY} disabled={selected.size === 0 || marking} onClick={() => setDeleteOpen(true)}>
+                  <Trash2 aria-hidden /> Delete
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -825,6 +873,18 @@ export function LibraryBrowser({
           bookIds={[...selected]}
           canEditCopies={canEditBooks}
           onClose={() => setEditOpen(false)}
+          onDone={(m) => {
+            setNotice(m);
+            stopSelecting();
+          }}
+        />
+      )}
+
+      {deleteOpen && (
+        <DeleteBooksSheet
+          libraryId={libraryId}
+          bookIds={[...selected]}
+          onClose={() => setDeleteOpen(false)}
           onDone={(m) => {
             setNotice(m);
             stopSelecting();

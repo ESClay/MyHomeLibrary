@@ -36,13 +36,14 @@ test("choose a region, lend a copy, see it overdue, then read the stats", async 
 
   // Settings shows the region and, for an owner, the price region.
   await page.goto("/settings");
-  await expect(page.getByRole("heading", { name: "Region and language" })).toBeVisible();
+  // The card title is a plain element (shadcn CardTitle), not a heading.
+  await expect(page.getByText("Region and language", { exact: true })).toBeVisible();
 
   // A book with one paperback copy.
   await page.goto("/add");
   await page.getByRole("button", { name: "Enter a book by hand" }).click();
   const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Title").fill(title);
+  await sheet.getByLabel("Title", { exact: true }).fill(title);
   await sheet.getByLabel("Authors").fill("Loan Tester");
   await sheet.getByRole("button", { name: "Add to my shelf" }).click();
   await page.waitForURL(/\/books\/[0-9a-f-]{36}$/);
@@ -64,7 +65,8 @@ test("choose a region, lend a copy, see it overdue, then read the stats", async 
 
   await page.goto(`/library?q=${encodeURIComponent(title)}&loan=overdue`);
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
-  await expect(page.getByText("Overdue").first()).toBeVisible();
+  // Not getByText("Overdue").first(): the loan filter's selected <option> comes first in the page and is hidden.
+  await expect(page.getByRole("link", { name: new RegExp(title) }).getByText("Overdue")).toBeVisible();
 
   // The borrower's page lists the loan.
   await page.goto("/borrowers");

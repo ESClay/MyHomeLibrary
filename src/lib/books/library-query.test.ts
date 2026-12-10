@@ -191,6 +191,32 @@ describe("loan filters", () => {
   });
 });
 
+describe("missing filter", () => {
+  const books = [
+    item({ id: "a", title: "A", missing: ["cover", "isbn"] }),
+    item({ id: "b", title: "B", missing: ["isbn", "author"] }),
+    item({ id: "c", title: "C", missing: [] }),
+    item({ id: "d", title: "D" }),
+  ];
+  const ids = (missing: string) => applyLibraryQuery(books, parseLibraryParams({ missing })).map((i) => i.id).sort();
+
+  it("finds books missing one detail", () => {
+    expect(ids("cover")).toEqual(["a"]);
+    expect(ids("isbn")).toEqual(["a", "b"]);
+    expect(ids("author")).toEqual(["b"]);
+    expect(ids("pages")).toEqual([]);
+  });
+
+  it("ignores an unknown value, counts as a filter and round-trips", () => {
+    expect(parseLibraryParams({ missing: "nonsense" }).missing).toBeNull();
+    const p = parseLibraryParams({ missing: "description" });
+    expect(activeFilterCount(p)).toBe(1);
+    expect(paramsToRaw(p)).toMatchObject({ missing: "description" });
+    expect(parseLibraryParams(paramsToRaw(p))).toEqual(p);
+    expect(libraryHref(p)).toBe("/library?missing=description&sort=author&dir=asc");
+  });
+});
+
 describe("the shared fixture (the same cases are asserted in supabase/tests/library_page.test.sql)", () => {
   for (const c of FIXTURE_CASES) {
     it(c.name, () => {

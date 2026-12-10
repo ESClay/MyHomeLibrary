@@ -29,7 +29,7 @@ describe("loadLibraryPageIds", () => {
       { book_id: "b2", total: "7" },
       { book_id: "b1", total: "7" },
     ]);
-    const params = parseLibraryParams({ q: "ÉCLAIR  Études", my: "none", rating: "3.5", sort: "title", dir: "desc", loan: "overdue" });
+    const params = parseLibraryParams({ q: "ÉCLAIR  Études", my: "none", rating: "3.5", sort: "title", dir: "desc", loan: "overdue", missing: "isbn" });
     const res = await loadLibraryPageIds("lib", params, { offset: 48, limit: 12, bookIds: ["b1"] });
     expect(res).toEqual({ ids: ["b2", "b1"], total: 7 });
     expect(db.rpc).toHaveBeenCalledWith("library_page", {
@@ -41,6 +41,7 @@ describe("loadLibraryPageIds", () => {
       p_own: null,
       p_series: null,
       p_loan: "overdue",
+      p_missing: "isbn",
       p_rating: "3.5",
       p_sort: "title",
       p_dir: "desc",

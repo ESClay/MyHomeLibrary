@@ -114,6 +114,7 @@ export async function loadLibraryPageIds(
     p_own: params.own,
     p_series: params.series,
     p_loan: params.loan,
+    p_missing: params.missing,
     p_rating: params.rating === null ? null : String(params.rating),
     p_sort: params.sort,
     p_dir: params.dir,
