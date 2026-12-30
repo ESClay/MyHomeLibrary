@@ -91,9 +91,13 @@ Prices come from the eBay Browse API and need a **production** keyset. Until `EB
 
 1. Create a free developer account at <https://developer.ebay.com>.
 2. Go to *Application Keys* (Hi, name > Application Keysets) and create a **Production** keyset. Sandbox returns fake listings.
-3. When eBay asks about *Marketplace account deletion* notifications, choose the **exemption**: this app only reads public listings and stores no eBay user data.
-4. Copy the **App ID (Client ID)** and **Cert ID (Client Secret)**.
-5. Add them as `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` to `.env.local` and to Vercel (*Project Settings > Environment Variables*, all environments), then redeploy.
+3. Copy the **App ID (Client ID)** and **Cert ID (Client Secret)**.
+4. Add them as `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` to `.env.local` and to Vercel (*Project Settings > Environment Variables*, all environments). Also set `EBAY_VERIFICATION_TOKEN` (`openssl rand -hex 32`) in Vercel **Production**, then deploy.
+5. eBay keeps the production keyset disabled until the app subscribes to account deletion notices. Do not choose the exemption: it is for apps "not persisting any eBay data", and this app stores prices derived from listings.
+   1. Go to *Application Keys* and open *Notifications* beside the Production App ID, then *Marketplace Account Deletion*.
+   2. Save an alert email.
+   3. Enter the live endpoint URL, `https://<host>/api/ebay/account-deletion`, and the same token, then save. The URL must be reachable without Vercel deployment protection.
+   4. Click *Send Test Notification*.
 6. Check a price on a physical copy with an ISBN. Each library prices in its own region (Settings > Library), set from the owner's region.
 
 ## Project layout
