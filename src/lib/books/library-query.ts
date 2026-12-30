@@ -19,6 +19,22 @@ export type LibraryItem = {
   others: { userId: string; status: Status }[];
   /** Loans still out (lent by us, or borrowed by us), most urgent first. */
   loans: ActiveLoan[];
+  /**
+   * Which details are empty, for the "missing" filter. Only the reference matcher reads it: the list loads leave it out
+   * (the filter runs in `library_page`), so it is not set on items from the database.
+   */
+  missing?: MissingField[];
+};
+
+export const MISSING_FIELDS = ["cover", "isbn", "description", "pages", "published", "author"] as const;
+export type MissingField = (typeof MISSING_FIELDS)[number];
+export const MISSING_LABEL: Record<MissingField, string> = {
+  cover: "Cover",
+  isbn: "ISBN",
+  description: "Description",
+  pages: "Page count",
+  published: "Publication date",
+  author: "Author",
 };
 
 export const LOAN_FILTERS = ["out", "overdue", "borrowed"] as const;
@@ -66,6 +82,8 @@ export type LibraryParams = {
   series: string | null;
   /** lending: lent out, overdue, or borrowed by us */
   loan: LoanFilter | null;
+  /** books with this detail empty */
+  missing: MissingField | null;
   /** minimum my-rating, or "unrated" */
   rating: number | "unrated" | null;
   sort: Sort;
@@ -106,6 +124,7 @@ export function parseLibraryParams(raw: Raw, fallback?: SortFallback | null): Li
     own: oneOf(one(raw, "own"), ["owned", "wishlist"] as const),
     series: one(raw, "series") ?? null,
     loan: oneOf(one(raw, "loan"), LOAN_FILTERS),
+    missing: oneOf(one(raw, "missing"), MISSING_FIELDS),
     rating:
       ratingRaw === "unrated"
         ? "unrated"
@@ -130,6 +149,7 @@ export function paramsToRaw(p: LibraryParams): Record<string, string> {
   if (p.own) raw.own = p.own;
   if (p.series) raw.series = p.series;
   if (p.loan) raw.loan = p.loan;
+  if (p.missing) raw.missing = p.missing;
   if (p.rating !== null) raw.rating = String(p.rating);
   raw.sort = p.sort;
   raw.dir = p.dir;
@@ -143,7 +163,7 @@ export function libraryHref(params: LibraryParams, overrides: Partial<LibraryPar
 }
 
 export function activeFilterCount(p: LibraryParams): number {
-  return [p.my, p.partner, p.format, p.own, p.series, p.loan, p.rating].filter((v) => v !== null).length;
+  return [p.my, p.partner, p.format, p.own, p.series, p.loan, p.missing, p.rating].filter((v) => v !== null).length;
 }
 
 const fold = (s: string) =>
@@ -176,6 +196,7 @@ export function matchesFilters(item: LibraryItem, p: LibraryParams): boolean {
   if (p.loan === "out" && !item.loans.some((l) => l.direction === "out")) return false;
   if (p.loan === "overdue" && !item.loans.some((l) => l.overdue)) return false;
   if (p.loan === "borrowed" && item.ownership !== "borrowed") return false;
+  if (p.missing && !item.missing?.includes(p.missing)) return false;
   if (p.rating === "unrated") {
     if (item.mine?.rating != null) return false;
   } else if (p.rating !== null) {

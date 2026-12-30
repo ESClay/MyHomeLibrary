@@ -6,6 +6,7 @@ const upsert = vi.fn();
 const update = vi.fn();
 const insert = vi.fn();
 const updateIn = vi.fn();
+const deleteIn = vi.fn();
 let tables: Record<string, { data: unknown[] }>;
 
 const LIB = "11111111-1111-4111-8111-111111111111";
@@ -19,6 +20,7 @@ const from = vi.fn((table: string) => ({
   select: () => select(table),
   upsert: (...a: unknown[]) => (upsert(table, ...a), Promise.resolve({ error: null })),
   update: (v: unknown) => (update(table, v), { in: (...a: unknown[]) => (updateIn(...a), Promise.resolve({ error: null })) }),
+  delete: () => ({ in: (...a: unknown[]) => (deleteIn(table, ...a), Promise.resolve({ error: null })) }),
   insert: (rows: unknown) => (insert(table, rows), Promise.resolve({ error: null })),
 }));
 
@@ -26,7 +28,7 @@ vi.mock("@/lib/library", () => ({ getLibraryContext: () => context() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from }) }));
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => revalidate(...a) }));
 
-import { bulkSetCopyFields, bulkSetStatus } from "./bulk-actions";
+import { bulkDeleteBooks, bulkSetCopyFields, bulkSetOwnership, bulkSetStatus } from "./bulk-actions";
 
 const as = (role: string) => context.mockResolvedValue({ user: { id: "me" }, libraries: [{ id: LIB, role }] });
 
@@ -97,5 +99,40 @@ describe("bulkSetCopyFields", () => {
     expect(updateIn).toHaveBeenCalledWith("id", ["c1"]);
     expect(insert).toHaveBeenCalledWith("copies", [{ book_id: id(2), edition_isbn: "979", condition: "good" }]);
     expect(revalidate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("bulkDeleteBooks", () => {
+  it("refuses a viewer, and deletes the selected books for an editor", async () => {
+    tables.books.data = [{ id: id(1) }, { id: id(2) }];
+    as("viewer");
+    expect(await bulkDeleteBooks({ libraryId: LIB, bookIds: [id(1), id(2)] })).toEqual({ ok: false, error: "Only owners and editors can change the library." });
+    expect(deleteIn).not.toHaveBeenCalled();
+    as("editor");
+    expect(await bulkDeleteBooks({ libraryId: LIB, bookIds: [id(1), id(2)] })).toEqual({ ok: true, deleted: 2 });
+    expect(deleteIn).toHaveBeenCalledWith("books", "id", [id(1), id(2)]);
+    expect(revalidate).toHaveBeenCalledWith("/library");
+  });
+});
+
+describe("bulkSetOwnership", () => {
+  it("leaves borrowed books alone and counts them", async () => {
+    tables.books.data = [
+      { id: id(1), ownership: "wishlist" },
+      { id: id(2), ownership: "borrowed" },
+      { id: id(3), ownership: "owned" },
+    ];
+    expect(await bulkSetOwnership({ libraryId: LIB, bookIds: [id(1), id(2), id(3)], ownership: "owned" })).toEqual({ ok: true, updated: 2, skippedBorrowed: 1 });
+    expect(update).toHaveBeenCalledWith("books", { ownership: "owned" });
+    expect(updateIn).toHaveBeenCalledWith("id", [id(1), id(3)]);
+    expect(revalidate).toHaveBeenCalledWith("/library");
+  });
+  it("refuses a viewer and a value that is not owned or wishlist", async () => {
+    tables.books.data = [{ id: id(1), ownership: "owned" }];
+    as("viewer");
+    expect((await bulkSetOwnership({ libraryId: LIB, bookIds: [id(1)], ownership: "wishlist" })).ok).toBe(false);
+    as("editor");
+    expect((await bulkSetOwnership({ libraryId: LIB, bookIds: [id(1)], ownership: "borrowed" as never })).ok).toBe(false);
+    expect(update).not.toHaveBeenCalled();
   });
 });

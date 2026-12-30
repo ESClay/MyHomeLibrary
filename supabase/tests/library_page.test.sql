@@ -3,7 +3,7 @@
 -- suite checks against the JS reference (applyLibraryQuery). Book numbers n are the last digits of the book id.
 -- Fixtures: alice owns the library, bob is an editor, carol a viewer, eve belongs to nothing. All rolled back.
 begin;
-select plan(71);
+select plan(73);
 
 insert into auth.users (id, aud, role, email) values
   ('a0000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'alice@example.com'),
@@ -118,6 +118,10 @@ select pg_temp.act_as('a0000000-0000-0000-0000-000000000001');
 
 select is(pg_temp.nums(), array[5, 6, 3, 4, 8, 9, 12, 13, 24, 33, 25, 27, 26, 28, 29, 31, 30, 32, 2, 1, 10, 11, 7]::int[],
   'default sort is author ascending');
+select is((select array_agg(right(book_id::text, 12)::int) from public.library_page('10000000-0000-0000-0000-0000000000f0', p_missing => 'author')), array[7]::int[],
+  'missing author: only the book with an empty authors array');
+select is((select max(total) from public.library_page('10000000-0000-0000-0000-0000000000f0', p_missing => 'cover')), 23::bigint,
+  'missing cover: every fixture book has no cover');
 select is(pg_temp.nums(p_sort => 'title'), array[13, 7, 5, 6, 9, 3, 26, 28, 2, 1, 24, 33, 29, 30, 32, 8, 4, 10, 11, 25, 31, 27, 12]::int[],
   'title ascending: articles ignored, numbers numeric, case ignored, id breaks the tie');
 select is(pg_temp.nums(p_sort => 'title', p_dir => 'desc'), array[12, 27, 31, 25, 10, 11, 4, 8, 32, 30, 29, 33, 24, 1, 2, 28, 26, 3, 9, 6, 5, 7, 13]::int[],

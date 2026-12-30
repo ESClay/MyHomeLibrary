@@ -14,6 +14,8 @@ const base = {
   bookIds: z.array(z.string().uuid()).min(1, "Select at least one book.").max(MAX_BULK_BOOKS, `Select ${MAX_BULK_BOOKS} books or fewer.`),
 };
 const statusSchema = z.object({ ...base, status: z.enum(STATUSES) });
+const deleteSchema = z.object(base);
+const ownershipSchema = z.object({ ...base, ownership: z.enum(["owned", "wishlist"]) });
 const copySchema = z.object({ ...base, format: z.enum(FORMATS).optional(), condition: z.enum(CONDITIONS).optional() });
 
 /** Membership, role, and "every book is in this library", all through the person's own client (RLS applies). */
@@ -86,6 +88,46 @@ export async function bulkSetCopyFields(
     return { ok: true, updated: plan.update.length, created: plan.create.length, skippedMultiCopy: plan.skippedMultiCopy, skippedNoCopy: plan.skippedNoCopy };
   } catch {
     return fail("Could not update the copies.");
+  }
+}
+
+/** Deletes the selected books (and, by cascade, their copies, loans and records), like deleteBook does for one. Owners and editors only. */
+export async function bulkDeleteBooks(input: z.input<typeof deleteSchema>): Promise<ActionResult<{ deleted: number }>> {
+  const parsed = deleteSchema.safeParse(input);
+  if (!parsed.success) return fail(firstIssue(parsed.error));
+  try {
+    const g = await guard(parsed.data.libraryId, parsed.data.bookIds);
+    if (!g.ok) return fail(g.error);
+    if (!canEdit(g.role)) return fail("Only owners and editors can change the library.");
+    const { error } = await g.supabase.from("books").delete().in("id", g.ids);
+    if (error) return fail("Could not delete those books.");
+    revalidatePath("/library");
+    revalidatePath("/shelves");
+    return { ok: true, deleted: g.ids.length };
+  } catch {
+    return fail("Could not delete those books.");
+  }
+}
+
+/** Moves the selected books to owned or the wishlist. Owners and editors only. Borrowed books are not ours to move, so they are left alone and counted. */
+export async function bulkSetOwnership(input: z.input<typeof ownershipSchema>): Promise<ActionResult<{ updated: number; skippedBorrowed: number }>> {
+  const parsed = ownershipSchema.safeParse(input);
+  if (!parsed.success) return fail(firstIssue(parsed.error));
+  try {
+    const g = await guard(parsed.data.libraryId, parsed.data.bookIds);
+    if (!g.ok) return fail(g.error);
+    if (!canEdit(g.role)) return fail("Only owners and editors can change the library.");
+    const { data, error: readError } = await g.supabase.from("books").select("id, ownership").in("id", g.ids);
+    if (readError) return fail("Could not load those books.");
+    const movable = ((data ?? []) as { id: string; ownership: string }[]).filter((b) => b.ownership !== "borrowed").map((b) => b.id);
+    if (movable.length) {
+      const { error } = await g.supabase.from("books").update({ ownership: parsed.data.ownership }).in("id", movable);
+      if (error) return fail("Could not update those books.");
+    }
+    revalidatePath("/library");
+    return { ok: true, updated: movable.length, skippedBorrowed: g.ids.length - movable.length };
+  } catch {
+    return fail("Could not update those books.");
   }
 }
 
