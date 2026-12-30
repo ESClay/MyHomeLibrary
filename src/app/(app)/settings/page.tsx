@@ -12,7 +12,7 @@ import { isAppAdmin } from "@/lib/access";
 import { getLibraryContext } from "@/lib/library";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { BarChart3, ChevronRight, MessageSquareWarning, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, ChevronRight, CircleQuestionMark, MessageSquareWarning, ShieldCheck, Users } from "lucide-react";
 import { PriceRegionForm, RegionForm } from "./region-forms";
 import { signOut } from "../../(auth)/actions";
 import { removeMember, renameLibrary, revokeInvite } from "./actions";
@@ -89,12 +89,14 @@ export default async function SettingsPage() {
         {[
           { href: "/stats", title: "Stats", body: "What you read, what the shelves are worth, and how the library grows.", Icon: BarChart3 },
           { href: "/borrowers", title: "Borrowers", body: "Who has your books, and who you borrowed from.", Icon: Users },
-          { href: "/settings/report", title: "Report an issue", body: "Something broken, or an idea? Send it to us.", Icon: MessageSquareWarning },
+          { href: "/settings/report", title: "Report an issue", body: "Something broken, or an idea? Send it to us.", Icon: MessageSquareWarning, report: true },
           ...(admin ? [{ href: "/admin", title: "Admin", body: "Choose who has full access: photos, picks, prices and richer lookups.", Icon: ShieldCheck }] : []),
-        ].map(({ href, title, body, Icon }) => (
+          { href: "/help", title: "Help", body: "How-to guides, and the walkthrough again.", Icon: CircleQuestionMark, help: true },
+        ].map(({ href, title, body, Icon, ...rest }) => (
           <Link
             key={href}
             href={href}
+            data-tour={"help" in rest ? "profile-help" : "report" in rest ? "profile-report" : undefined}
             className="panel group flex min-h-[4.5rem] items-center gap-3 p-4 transition-[transform,border-color] duration-[var(--dur-fast)] hover:-translate-y-0.5 hover:border-foreground/30 active:translate-y-px"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -109,7 +111,7 @@ export default async function SettingsPage() {
         ))}
       </div>
 
-      <Card>
+      <Card data-tour="profile-members">
         <CardHeader>
           <CardTitle>Members</CardTitle>
         </CardHeader>

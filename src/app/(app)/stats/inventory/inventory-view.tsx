@@ -52,7 +52,7 @@ export function InventoryView({ rows, libraryName, currency, nowIso }: { rows: I
             {sum.otherCurrency > 0 ? `. ${n(sum.otherCurrency)} priced in another currency, left out of the total` : ""}
           </p>
         </div>
-        <div className="flex w-full flex-wrap gap-2 sm:w-auto print:hidden">
+        <div data-tour="inventory-actions" className="flex w-full flex-wrap gap-2 sm:w-auto print:hidden">
           <Button type="button" className="w-full sm:w-auto" onClick={() => window.print()}>
             <Printer aria-hidden />
             Print or save as PDF

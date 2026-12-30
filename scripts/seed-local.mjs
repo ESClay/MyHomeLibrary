@@ -12,6 +12,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { GUIDE_IDS } from "../src/lib/guides.ts";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const ENV_FILE = path.join(ROOT, ".env.e2e.local");
@@ -142,8 +143,9 @@ for (const a of Object.values(accounts)) {
   });
   if (error) fail(`create ${a.email}: ${error.message}`);
   a.id = data.user.id;
-  // The handle_new_user trigger made the profile; the region step is already answered.
-  check("profile region", await db.from("profiles").update({ region: "EBAY_CA", locale: "en-CA" }).eq("id", a.id));
+  // The handle_new_user trigger made the profile; the region step is already answered, and the walkthrough and every
+  // feature guide count as seen so neither covers the screens under test.
+  check("profile region", await db.from("profiles").update({ region: "EBAY_CA", locale: "en-CA", tour_state: "done", guides_seen: GUIDE_IDS }).eq("id", a.id));
 }
 
 // Full access for the main account (what set_full_access does, written as the service role) and the admin row.

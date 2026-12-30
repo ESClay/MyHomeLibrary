@@ -255,7 +255,7 @@ export function ShelvesBoard({
               <Rows3 aria-hidden /> {arranging ? "Done" : "Arrange"}
             </Button>
           )}
-          <Button type="button" onClick={() => setCreating(true)}>
+          <Button type="button" data-tour="shelves-new" onClick={() => setCreating(true)}>
             <Plus aria-hidden /> New shelf
           </Button>
         </div>

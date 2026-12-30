@@ -51,6 +51,7 @@ export function BottomTabs({ unseen = 0 }: { unseen?: number }) {
             <li key={href}>
               <Link
                 href={href}
+                data-tour={href === "/activity" ? "nav-activity" : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-[var(--dur-fast)]",
@@ -121,6 +122,7 @@ export function SidebarNav({ unseen = 0 }: { unseen?: number }) {
             <li key={href}>
               <Link
                 href={href}
+                data-tour={href === "/activity" ? "nav-activity" : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex h-11 items-center gap-3 rounded-lg px-3 text-[0.9375rem] font-medium transition-[background-color,color,transform] duration-[var(--dur-fast)] hover:bg-sidebar-accent/70 active:translate-y-px",

@@ -36,7 +36,7 @@ export function ReportForm() {
       }}
       className="panel flex flex-col gap-4 p-5"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div data-tour="report-form" className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="report-type">Type</Label>
           <NativeSelect id="report-type" name="type" defaultValue="bug">

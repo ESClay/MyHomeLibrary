@@ -453,7 +453,7 @@ export function LibraryBrowser({
         </section>
       )}
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 -mx-4 flex flex-col gap-3 bg-background/95 px-4 pt-1.5 pb-2 backdrop-blur after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-gradient-to-b after:from-background/90 after:to-transparent md:top-0 md:-mx-10 md:px-10 md:pt-2">
-      <div className="flex gap-2">
+      <div data-tour="library-find" className="flex gap-2">
         <form role="search" className="relative flex-1" onSubmit={(e) => e.preventDefault()}>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
