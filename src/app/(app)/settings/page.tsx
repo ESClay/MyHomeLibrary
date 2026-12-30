@@ -117,21 +117,21 @@ export default async function SettingsPage() {
             {(members ?? []).map((m) => {
               const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
               return (
-                <li key={m.user_id} className="flex items-center justify-between gap-3 py-3">
+                <li key={m.user_id} className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
                   <span
                     aria-hidden
                     className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent font-display text-lg text-accent-foreground"
                   >
                     {(profile?.display_name ?? profile?.email ?? "?").charAt(0).toUpperCase()}
                   </span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)] sm:basis-0">
                     <p className="truncate font-medium">
                       {profile?.display_name ?? profile?.email ?? "Member"}
                       {m.user_id === user.id && " (you)"}
                     </p>
                     {profile?.email && <p className="truncate text-sm text-muted-foreground">{profile.email}</p>}
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2 pl-[3.25rem] sm:pl-0">
                     <Badge variant="secondary">{m.role}</Badge>
                     {isOwner && m.role !== "owner" && (
                       <form action={removeMember}>

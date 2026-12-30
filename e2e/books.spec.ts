@@ -23,7 +23,7 @@ test("add a book by hand, open it, rate it and see the rating stick", async ({ p
   await page.getByRole("button", { name: "Enter a book by hand" }).click();
 
   const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Title").fill(title);
+  await sheet.getByLabel("Title", { exact: true }).fill(title);
   await sheet.getByLabel("Authors").fill("Test Author");
   await sheet.getByRole("button", { name: "Add to my shelf" }).click();
 
@@ -85,10 +85,11 @@ test("the chosen library sort is remembered across navigation and reloads", asyn
   await page.waitForURL("**/library");
 
   const sort = page.getByLabel("Sort by");
+  // The save is a server action POST; wait for it so leaving the screen cannot race it.
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/library"));
   await sort.selectOption({ label: "Title" });
   await expect(page).toHaveURL(/sort=title/);
-  // The save is fire and forget; give it a moment before leaving the screen.
-  await page.waitForTimeout(1000);
+  await saved;
 
   await page.getByRole("link", { name: "Shelves" }).first().click();
   await page.waitForURL("**/shelves");
@@ -131,7 +132,9 @@ test("the series field suggests the library's series, keeps free text and picks 
     const value = await series.inputValue();
     expect(value.length).toBeGreaterThan(0);
     expect(first.length).toBeGreaterThan(0);
-    await series.fill("x");
+    // Type the start of a series that exists, so the list is open and Escape closes it (not the sheet).
+    await series.fill(value.slice(0, 1));
+    await expect(series).toHaveAttribute("aria-expanded", "true");
     await series.press("Escape");
     await expect(series).toHaveAttribute("aria-expanded", "false");
   }

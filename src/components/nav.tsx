@@ -76,11 +76,10 @@ export function BottomTabs({ unseen = 0 }: { unseen?: number }) {
                         active ? "opacity-100" : "opacity-0",
                       )}
                     />
-                    <span className="relative">
-                      <Icon className="size-[1.375rem]" strokeWidth={active ? 2 : 1.6} aria-hidden />
-                      {href === "/activity" && <UnseenBadge count={unseen} className="absolute -top-2 left-3 h-4 min-w-4 px-1 text-[0.625rem] ring-2 ring-background" />}
-                    </span>
+                    <Icon className="size-[1.375rem]" strokeWidth={active ? 2 : 1.6} aria-hidden />
                     {label}
+                    {/* After the label in DOM order so the link's name starts with it; placed over the icon corner. */}
+                    {href === "/activity" && <UnseenBadge count={unseen} className="absolute top-1.5 left-1/2 ml-2 h-4 min-w-4 px-1 text-[0.625rem] ring-2 ring-background" />}
                   </>
                 )}
               </Link>

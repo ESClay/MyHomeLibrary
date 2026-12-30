@@ -23,7 +23,7 @@ test("Activity renders with its heading, and is in the navigation", async ({ pag
   await signIn(page);
   await page.goto("/activity");
   await expect(page.getByRole("heading", { level: 1, name: "Activity" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^Activity/ }).first()).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /\bActivity\b/ }).first()).toHaveAttribute("aria-current", "page");
   // Either nothing has run, or there are jobs: one of the two states is always on screen.
   const empty = page.getByRole("heading", { level: 2, name: "Nothing has run yet" });
   const finished = page.getByRole("heading", { level: 2, name: "Finished" });

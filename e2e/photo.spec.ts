@@ -25,8 +25,10 @@ test("the photo screen takes several photos at once and says where they go", asy
   await page.goto("/add");
   await page.getByRole("link", { name: /Photograph covers/ }).click();
   await page.waitForURL("**/add/photo");
-  await expect(page.getByRole("button", { name: "Take a photo" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose photos" })).toBeVisible();
+  // The file inputs are also exposed as "Take a photo" buttons, so look inside the visible capture panel.
+  const capture = page.getByRole("region", { name: "Add photos" });
+  await expect(capture.getByRole("button", { name: "Take a photo" })).toBeVisible();
+  await expect(capture.getByRole("button", { name: "Choose photos" })).toBeVisible();
   await expect(page.getByLabel("Choose photos from your library")).toHaveAttribute("multiple", "");
   await expect(page.getByText(/wait for tomorrow's allowance/)).toBeVisible();
 });

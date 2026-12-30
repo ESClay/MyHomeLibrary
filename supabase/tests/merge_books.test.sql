@@ -19,7 +19,7 @@ insert into public.books (id, library_id, title, authors, ownership, cover_url, 
   ('30000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-0000000000a1', 'Keeper', '{"Ann Author"}', 'wishlist', 'https://example.com/k.jpg', null, null, null, null, null, null),
   ('30000000-0000-0000-0000-0000000000b1', '10000000-0000-0000-0000-0000000000a1', 'Merged one', '{"Ann Author"}', 'owned', 'https://example.com/m1.jpg', 'From M1', '9780000000002', 320, 'Saga', 2, 'calibre-m1'),
   ('30000000-0000-0000-0000-0000000000b2', '10000000-0000-0000-0000-0000000000a1', 'Merged two', '{"Ann Author"}', 'wishlist', null, 'From M2', '9780000000019', 999, 'Other saga', 7, null),
-  ('30000000-0000-0000-0000-0000000000c1', '10000000-0000-0000-0000-0000000000a2', 'Elsewhere', '{"Ann Author"}', 'owned', null, null, null, null, null, null);
+  ('30000000-0000-0000-0000-0000000000c1', '10000000-0000-0000-0000-0000000000a2', 'Elsewhere', '{"Ann Author"}', 'owned', null, null, null, null, null, null, null);
 
 insert into public.copies (id, book_id, format) values
   ('40000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-00000000000a', 'paperback'),
@@ -37,8 +37,8 @@ insert into public.user_books (user_id, book_id, status, rating, notes) values
 
 -- Shelves: S1 holds K (position 3000) and M1 (position 1000): keeper stays at 3000. S2 holds only M1 and M2 (2000, 500): keeper gets 500.
 insert into public.shelves (id, library_id, name, color, created_by) values
-  ('50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000a1', 'Shelf one', '#888888', 'a0000000-0000-0000-0000-000000000001'),
-  ('50000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-0000000000a1', 'Shelf two', '#888888', 'a0000000-0000-0000-0000-000000000001');
+  ('50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000a1', 'Shelf one', 'spine-1', 'a0000000-0000-0000-0000-000000000001'),
+  ('50000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-0000000000a1', 'Shelf two', 'spine-1', 'a0000000-0000-0000-0000-000000000001');
 insert into public.shelf_books (shelf_id, book_id, position) values
   ('50000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-00000000000a', 3000),
   ('50000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-0000000000b1', 1000),

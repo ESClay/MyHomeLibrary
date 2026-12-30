@@ -1,5 +1,4 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 /*
@@ -13,7 +12,7 @@ const password = process.env.E2E_PASSWORD;
 
 test.skip(!email || !password, "Set E2E_EMAIL and E2E_PASSWORD to run the Calibre import flow.");
 
-const fixture = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "lib", "calibre", "__fixtures__", "calibre-catalog.csv");
+const fixture = path.resolve(process.cwd(), "src", "lib", "calibre", "__fixtures__", "calibre-catalog.csv");
 
 test("upload a Calibre catalog, map the read column and review the books", async ({ page }) => {
   await page.goto("/sign-in");
@@ -58,7 +57,10 @@ test("upload a Calibre catalog, map the read column and review the books", async
   await expect(page.getByText("Repeats the Calibre id of row 1.")).toBeVisible();
 
   await page.getByRole("button", { name: /Needs attention/ }).click();
-  await expect(page.getByRole("checkbox", { name: /Include/ })).toHaveCount(0); // neither row can be imported
+  // Neither row can be imported: their include boxes are shown but disabled.
+  const include = page.getByRole("checkbox", { name: /^Include / });
+  await expect(include).toHaveCount(2);
+  for (const box of await include.all()) await expect(box).toBeDisabled();
 
   await page.getByRole("button", { name: /^\d+\s*All$/ }).click();
   await page.getByRole("searchbox", { name: "Search this catalog" }).fill("good omens");

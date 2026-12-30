@@ -22,7 +22,7 @@ async function addBook(page: Page, title: string, extraCopies: number) {
   await page.goto("/add");
   await page.getByRole("button", { name: "Enter a book by hand" }).click();
   const add = page.getByRole("dialog");
-  await add.getByLabel("Title").fill(title);
+  await add.getByLabel("Title", { exact: true }).fill(title);
   await add.getByLabel("Authors").fill("Bulk Tester");
   await add.getByRole("button", { name: "Add to my shelf" }).click();
   await page.waitForURL(/\/books\/[0-9a-f-]{36}$/);
@@ -42,7 +42,7 @@ test("bulk set status, then condition with multi-copy books skipped", async ({ p
   await addBook(page, titles[1], 0);
   await addBook(page, titles[2], 1);
 
-  await page.goto(`/library?q=${encodeURIComponent(`E2E Bulk`)}&view=list`);
+  await page.goto(`/library?q=${stamp}&view=list`);
   await page.getByRole("button", { name: "Select", exact: true }).click();
   await page.getByRole("button", { name: "Select shown" }).click();
 
