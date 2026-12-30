@@ -34,6 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
           <div className="flex flex-col gap-3">
             <Link
               href="/add/scan"
+              data-tour="add-scan"
               className="rise panel group flex min-h-[4.5rem] items-center gap-4 p-4 transition-[transform,border-color] duration-[var(--dur-fast)] hover:-translate-y-0.5 hover:border-foreground/30 active:translate-y-px"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -50,6 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
             {fullAccess ? (
               <Link
                 href="/add/photo"
+                data-tour="add-photo"
                 className="rise panel group flex min-h-[4.5rem] items-center gap-4 p-4 transition-[transform,border-color] duration-[var(--dur-fast)] hover:-translate-y-0.5 hover:border-foreground/30 active:translate-y-px"
                 style={{ ["--i" as string]: 1 }}
               >
@@ -67,6 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
             ) : (
               <div
                 data-locked="photo"
+                data-tour="add-photo"
                 aria-label="Photograph covers, full access needed"
                 className="rise panel flex min-h-[4.5rem] items-center gap-4 border-dashed p-4"
                 style={{ ["--i" as string]: 1 }}
@@ -84,6 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
             )}
             <Link
               href="/add/import"
+              data-tour="add-import"
               className="rise panel group flex min-h-[4.5rem] items-center gap-4 p-4 transition-[transform,border-color] duration-[var(--dur-fast)] hover:-translate-y-0.5 hover:border-foreground/30 active:translate-y-px"
               style={{ ["--i" as string]: 2 }}
             >

@@ -21,7 +21,7 @@ export function DiscoverTabs({ active, counts }: { active: DiscoverTabId; counts
   }
 
   return (
-    <div role="tablist" aria-label="Discover sections" className="rise -mx-1 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border px-1" style={{ ["--i" as string]: 1 }}>
+    <div data-tour="discover-tabs" role="tablist" aria-label="Discover sections" className="rise -mx-1 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border px-1" style={{ ["--i" as string]: 1 }}>
       {DISCOVER_TABS.map((t, i) => {
         const selected = t.id === active;
         const count = counts?.[t.id];

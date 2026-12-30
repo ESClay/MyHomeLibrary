@@ -17,3 +17,8 @@
 - Invoke the skill (Skill tool, `design-taste-frontend`) before designing or building any UI, and run its checker/finish gate before calling UI work done.
 - When UI work is handed to a Sonnet subagent, its prompt must tell it to invoke `design-taste-frontend` first and follow it, and to report the gate result.
 - When reviewing UI output, check it against the skill's rules, not only against the plan.
+
+## Guides and help rule (mandatory)
+
+- Every new user-facing feature adds a feature guide entry and a help topic (or updates the existing ones) in `src/lib/guides.ts`, in the same change.
+- Any changed screen keeps its `data-tour` targets, and its walkthrough, guide and help text stay true.

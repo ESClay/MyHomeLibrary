@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { LocaleProvider } from "@/components/locale-provider";
 import { RegionStepForm } from "./region/region-step";
 import { BottomTabsWithBadge, FinishedJobNotice, SidebarNavWithBadge } from "./job-chrome";
+import { TourChrome } from "./tour-chrome";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, libraries, current, region, locale } = await getLibraryContext();
@@ -94,6 +95,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:py-10 md:pb-10 print:p-0">
           <Suspense fallback={null}>
             <FinishedJobNotice userId={user.id} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <TourChrome userId={user.id} />
           </Suspense>
           {children}
         </main>

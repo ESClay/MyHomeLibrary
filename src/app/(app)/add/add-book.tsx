@@ -219,7 +219,7 @@ export function AddBook({ libraryId, fullAccess, manualIsbn = null, borrowers, c
         )}
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <div data-tour="add-manual" className="flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">Not in any catalogue? Type the details yourself.</p>
         <Button type="button" variant="outline" onClick={() => setSheet({ candidate: null })}>
           <PenLine aria-hidden /> Enter a book by hand

@@ -193,7 +193,7 @@ export function StatsView({ stats, people, currency, nowIso }: { stats: StatsDat
         id="value"
         title="Library value"
         aside={
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" data-tour="stats-inventory">
             <Link href="/stats/inventory">Insurance inventory</Link>
           </Button>
         }
