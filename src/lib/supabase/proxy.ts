@@ -5,7 +5,8 @@ import { getSupabaseEnv } from "./env";
 
 /** Paths reachable without a session. Everything else requires sign-in. */
 // /api/cron has no session: it checks the CRON_SECRET bearer token itself.
-const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/invite", "/api/cron"];
+// eBay calls /api/ebay/account-deletion signed out; it holds no user data.
+const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/invite", "/api/cron", "/api/ebay/account-deletion"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
