@@ -144,8 +144,11 @@ export function GuidedTour({ state, seen }: { state: TourState; seen: string[] }
     if (!el.open) el.showModal();
     // The page behind must not be scrolled by hand; the tour still scrolls it to each target.
     document.documentElement.style.overflow = "hidden";
+    // body's overflow-x-hidden would otherwise make body its own scroll box and unstick the sidebar and top bar.
+    document.body.style.overflow = "visible";
     return () => {
       document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     };
   }, []);
 

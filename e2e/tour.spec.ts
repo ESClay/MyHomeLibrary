@@ -57,6 +57,23 @@ async function expectStep(page: Page, i: number) {
       return { overlap, inside };
     })
     .toEqual({ overlap: false, inside: true });
+
+  // The sidebar or top bar stays put while the tour scrolls, and on a phone nothing hides under the bars.
+  const bar = page.locator("aside, header.sticky").filter({ visible: true });
+  expect((await bar.boundingBox())!.y).toBe(0);
+  if (page.viewportSize()!.width < 768) {
+    await expect
+      .poll(async () => {
+        const top = (await bar.boundingBox())!;
+        const tabs = (await page.locator("nav.fixed").boundingBox())!;
+        const a = (await card(page).boundingBox())!;
+        const b = (await page.getByTestId("tour-spotlight").boundingBox())!;
+        // The spotlight is drawn 6px around its target.
+        return { underTopBar: b.y + 6 < top.height, cardOnTabs: a.y + a.height > tabs.y };
+      })
+      .toEqual({ underTopBar: false, cardOnTabs: false });
+  }
+  if (step.target === "profile-members") expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 }
 
 test("a new account is walked through the whole app once", async ({ page }) => {
