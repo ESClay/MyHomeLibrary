@@ -129,14 +129,7 @@ export function unreadBySeries(rows: UnreadRow[], series: PersonSeries[]): { key
   });
 }
 
-export type ValueRow = { copies: number; priced: number; unpriced: number; otherCurrency: number; estValue: number; paid: number; paidPriced: number };
-
-/** The headline numbers for library value. The difference compares like with like: the paid price of only the copies that have a market price. */
-export function valueSummary(v: ValueRow): { diff: number | null; diffPct: number | null; coverage: number } {
-  const diff = v.priced > 0 ? Math.round((v.estValue - v.paidPriced) * 100) / 100 : null;
-  const diffPct = diff !== null && v.paidPriced > 0 ? Math.round((diff / v.paidPriced) * 1000) / 10 : null;
-  return { diff, diffPct, coverage: v.copies > 0 ? v.priced / v.copies : 0 };
-}
+export type ValueRow = { copies: number; priced: number; unpriced: number; otherCurrency: number; estValue: number };
 
 /** Round, even axis ticks from 0 up to just above `max`. */
 export function niceTicks(max: number, target = 4): number[] {

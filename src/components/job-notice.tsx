@@ -43,7 +43,7 @@ export function JobNotice({ jobId, text, href, label = "Review changes" }: { job
   }
 
   return (
-    <div role="status" className="mx-auto mb-5 flex w-full max-w-5xl items-center gap-3 rounded-[10px] border border-gilt/50 bg-accent/60 py-2 pr-2 pl-4 text-sm">
+    <div role="status" className="mx-auto mb-5 flex w-full max-w-5xl items-center gap-3 rounded-[10px] border border-gilt/50 bg-accent/60 py-2 pr-2 pl-4 text-sm print:hidden">
       <p className="min-w-0 flex-1 text-pretty">{text}</p>
       <Button asChild size="sm" variant="outline">
         <Link href={href}>{label}</Link>

@@ -402,3 +402,24 @@
     top: 50%;
   }
 }
+
+/* The printed insurance inventory: black on white whatever the screen theme. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  :root:has([data-print-doc]) {
+    color-scheme: light;
+    --background: #fff;
+    --foreground: #000;
+    --card: #fff;
+    --card-foreground: #000;
+    --muted-foreground: #000;
+    --gilt: #000;
+    --border: #999;
+    --shadow-card: none;
+  }
+  [data-print-doc] .rise {
+    animation: none;
+  }
+}
