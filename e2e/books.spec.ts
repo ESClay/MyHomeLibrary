@@ -31,8 +31,13 @@ test("add a book by hand, open it, rate it and see the rating stick", async ({ p
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   await page.getByRole("radio", { name: "Read", exact: true }).check({ force: true });
+  // The slider is optimistic and the rating POST queues behind the status one; wait for it so the reload cannot abort it.
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().includes("/books/") && !!r.request().postData()?.includes("rating"),
+  );
   await page.getByRole("button", { name: "3.5 stars" }).click();
   await expect(page.getByRole("slider", { name: "Your rating" })).toHaveAttribute("aria-valuenow", "3.5");
+  await saved;
 
   await page.reload();
   await expect(page.getByRole("slider", { name: "Your rating" })).toHaveAttribute("aria-valuenow", "3.5");
