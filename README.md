@@ -100,6 +100,16 @@ Prices come from the eBay Browse API and need a **production** keyset. Until `EB
    4. Click *Send Test Notification*.
 6. Check a price on a physical copy with an ISBN. Each library prices in its own region (Settings > Library), set from the owner's region.
 
+## Report an issue
+
+Settings > Report an issue files an issue on this (public) repository, labelled `bug` or `enhancement`. The issue holds the title, the details, the part of the app and a coarse device line, never a name, email or id. Each person can send 5 a day.
+
+To turn it on:
+
+1. On GitHub: *Settings > Developer settings > Personal access tokens > Fine-grained tokens*. Limit it to this one repository, with repository permission **Issues: Read and write** and nothing else.
+2. Add it in Vercel as `GITHUB_ISSUES_TOKEN` (server only; `SUPABASE_SERVICE_ROLE_KEY` must be set too) and redeploy.
+3. The token expires. When it does, reports fail until you make a new one and replace the variable.
+
 ## Project layout
 
 - `src/app/(auth)/` sign-in, sign-up and `/invite/[token]`; `src/app/auth/callback` OAuth/email callback

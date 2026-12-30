@@ -12,7 +12,7 @@ import { isAppAdmin } from "@/lib/access";
 import { getLibraryContext } from "@/lib/library";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { BarChart3, ChevronRight, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, ChevronRight, MessageSquareWarning, ShieldCheck, Users } from "lucide-react";
 import { PriceRegionForm, RegionForm } from "./region-forms";
 import { signOut } from "../../(auth)/actions";
 import { removeMember, renameLibrary, revokeInvite } from "./actions";
@@ -89,6 +89,7 @@ export default async function SettingsPage() {
         {[
           { href: "/stats", title: "Stats", body: "What you read, what the shelves are worth, and how the library grows.", Icon: BarChart3 },
           { href: "/borrowers", title: "Borrowers", body: "Who has your books, and who you borrowed from.", Icon: Users },
+          { href: "/settings/report", title: "Report an issue", body: "Something broken, or an idea? Send it to us.", Icon: MessageSquareWarning },
           ...(admin ? [{ href: "/admin", title: "Admin", body: "Choose who has full access: photos, picks, prices and richer lookups.", Icon: ShieldCheck }] : []),
         ].map(({ href, title, body, Icon }) => (
           <Link
