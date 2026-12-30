@@ -2,8 +2,8 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { AddedRow, RatingRow, ReadingRow, UnreadRow, ValueRow } from "./aggregate";
 
-export type ShelfValue = { shelfId: string; name: string; copies: number; priced: number; estValue: number; paid: number };
-export type TopCopy = { copyId: string; bookId: string; title: string; authors: string[]; coverUrl: string | null; format: string; price: number; paid: number | null; approximate: boolean };
+export type ShelfValue = { shelfId: string; name: string; copies: number; priced: number; estValue: number };
+export type TopCopy = { copyId: string; bookId: string; title: string; authors: string[]; coverUrl: string | null; format: string; price: number; approximate: boolean };
 export type Labelled = { label: string; books: number };
 
 export type StatsData = {
@@ -67,10 +67,8 @@ export async function loadStats(libraryId: string, currency: string | null): Pro
               unpriced: num(v.unpriced),
               otherCurrency: num(v.other_currency),
               estValue: num(v.est_value),
-              paid: num(v.paid),
-              paidPriced: num(v.paid_priced),
             },
-            byShelf: shelves.map((s) => ({ shelfId: s.shelf_id as string, name: s.shelf_name as string, copies: num(s.copies), priced: num(s.priced), estValue: num(s.est_value), paid: num(s.paid) })),
+            byShelf: shelves.map((s) => ({ shelfId: s.shelf_id as string, name: s.shelf_name as string, copies: num(s.copies), priced: num(s.priced), estValue: num(s.est_value) })),
             top: top.map((t) => ({
               copyId: t.copy_id as string,
               bookId: t.book_id as string,
@@ -79,7 +77,6 @@ export async function loadStats(libraryId: string, currency: string | null): Pro
               coverUrl: (t.cover_url as string | null) ?? null,
               format: t.format as string,
               price: num(t.price),
-              paid: t.paid === null || t.paid === undefined ? null : num(t.paid),
               approximate: !!t.approximate,
             })),
           }

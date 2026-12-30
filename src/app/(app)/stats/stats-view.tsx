@@ -7,6 +7,7 @@ import { ColumnChart } from "@/components/charts/column-chart";
 import { DataTable } from "@/components/charts/data-table";
 import { Cover } from "@/components/cover";
 import { useLocale } from "@/components/locale-provider";
+import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FORMAT_LABEL, type Format } from "@/lib/books/constants";
 import { formatMoney, formatMonth, formatNumber } from "@/lib/regions";
@@ -19,7 +20,6 @@ import {
   readingTotals,
   seriesFor,
   unreadBySeries,
-  valueSummary,
   whoOptions,
   yearsWithReads,
   type Metric,
@@ -81,11 +81,11 @@ function Block({ title, note, children }: { title: string; note?: string; childr
   );
 }
 
-function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "good" | "bad" }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-border bg-card p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("font-display text-2xl leading-tight font-medium tabular-nums sm:text-3xl", tone === "bad" && "text-destructive")}>{value}</p>
+      <p className="font-display text-2xl leading-tight font-medium tabular-nums sm:text-3xl">{value}</p>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
     </div>
   );
@@ -114,7 +114,6 @@ export function StatsView({ stats, people, currency, nowIso }: { stats: StatsDat
 
   // ---- value
   const value = stats.value;
-  const sum = value ? valueSummary(value.total) : null;
   const money = (x: number) => formatMoney(x, currency, locale);
 
   // ---- taste
@@ -190,21 +189,22 @@ export function StatsView({ stats, people, currency, nowIso }: { stats: StatsDat
       </Section>
 
       {/* -------------------------------------------------------------- value */}
-      <Section id="value" title="Library value">
-        {!value || !sum ? (
+      <Section
+        id="value"
+        title="Library value"
+        aside={
+          <Button asChild variant="outline">
+            <Link href="/stats/inventory">Insurance inventory</Link>
+          </Button>
+        }
+      >
+        {!value ? (
           <p className="text-base text-muted-foreground">Prices are off for this library. Once its owner chooses a price region in Settings, the shelves&rsquo; worth shows up here.</p>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3">
               <Stat label="Est. market value" value={money(value.total.estValue)} sub="asking prices on eBay" />
-              <Stat label="Paid for those copies" value={money(value.total.paidPriced)} sub={value.total.paid !== value.total.paidPriced ? `${money(value.total.paid)} across every copy` : undefined} />
-              <Stat
-                label="Difference"
-                value={sum.diff === null ? "None yet" : `${sum.diff >= 0 ? "+" : "−"}${money(Math.abs(sum.diff))}`}
-                sub={sum.diffPct === null ? undefined : `${sum.diffPct >= 0 ? "Up" : "Down"} ${Math.abs(sum.diffPct)}% on what you paid`}
-                tone={sum.diff !== null && sum.diff < 0 ? "bad" : undefined}
-              />
-              <Stat label="Copies priced" value={`${n(value.total.priced)} of ${n(value.total.copies)}`} sub={`${Math.round(sum.coverage * 100)}% of physical copies`} />
+              <Stat label="Copies priced" value={`${n(value.total.priced)} of ${n(value.total.copies)}`} sub={`${value.total.copies > 0 ? Math.round((value.total.priced / value.total.copies) * 100) : 0}% of physical copies`} />
             </div>
             <p className="text-sm text-muted-foreground">
               Totals use only prices in {currency}, and only hardcovers and paperbacks you own.{" "}
@@ -219,12 +219,12 @@ export function StatsView({ stats, people, currency, nowIso }: { stats: StatsDat
                   empty="Put priced books on shelves to see them here."
                   rows={value.byShelf
                     .filter((s) => s.estValue > 0)
-                    .map((s) => ({ key: s.shelfId, label: s.name, value: s.estValue, display: money(s.estValue), sub: `paid ${money(s.paid)} · ${n(s.priced)} of ${n(s.copies)} priced`, color: COLOR.library }))}
+                    .map((s) => ({ key: s.shelfId, label: s.name, value: s.estValue, display: money(s.estValue), sub: `${n(s.priced)} of ${n(s.copies)} priced`, color: COLOR.library }))}
                 />
                 <DataTable
                   caption="Value by shelf"
-                  columns={["Shelf", "Est. market", "Paid", "Priced"]}
-                  rows={value.byShelf.map((s) => [s.name, money(s.estValue), money(s.paid), `${n(s.priced)} of ${n(s.copies)}`])}
+                  columns={["Shelf", "Est. market", "Priced"]}
+                  rows={value.byShelf.map((s) => [s.name, money(s.estValue), `${n(s.priced)} of ${n(s.copies)}`])}
                 />
               </Block>
 
@@ -248,7 +248,7 @@ export function StatsView({ stats, people, currency, nowIso }: { stats: StatsDat
                           </span>
                           <span className="flex shrink-0 flex-col items-end">
                             <span className="text-[0.9375rem] font-semibold tabular-nums">{money(t.price)}</span>
-                            <span className="text-xs text-muted-foreground tabular-nums">{t.approximate ? "approx." : ""}{t.approximate && t.paid !== null ? " · " : ""}{t.paid !== null ? `paid ${money(t.paid)}` : ""}</span>
+                            {t.approximate && <span className="text-xs text-muted-foreground">approx.</span>}
                           </span>
                         </Link>
                       </li>

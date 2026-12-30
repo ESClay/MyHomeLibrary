@@ -10,7 +10,6 @@ import {
   readingTotals,
   seriesFor,
   unreadBySeries,
-  valueSummary,
   whoOptions,
   yearsWithReads,
   type Person,
@@ -143,22 +142,6 @@ describe("growth", () => {
       { key: "me", label: "You", owned: 10, read: 4, unread: 6 },
       { key: "partner", label: "Others", owned: 10, read: 3, unread: 7 },
     ]);
-  });
-});
-
-describe("value", () => {
-  it("compares market value with what was paid for the same priced copies", () => {
-    const s = valueSummary({ copies: 10, priced: 8, unpriced: 1, otherCurrency: 1, estValue: 120, paid: 150, paidPriced: 100 });
-    expect(s).toEqual({ diff: 20, diffPct: 20, coverage: 0.8 });
-  });
-
-  it("has no difference when nothing is priced", () => {
-    expect(valueSummary({ copies: 3, priced: 0, unpriced: 3, otherCurrency: 0, estValue: 0, paid: 40, paidPriced: 0 })).toEqual({ diff: null, diffPct: null, coverage: 0 });
-    expect(valueSummary({ copies: 0, priced: 0, unpriced: 0, otherCurrency: 0, estValue: 0, paid: 0, paidPriced: 0 }).coverage).toBe(0);
-  });
-
-  it("gives no percentage when nothing was paid", () => {
-    expect(valueSummary({ copies: 2, priced: 2, unpriced: 0, otherCurrency: 0, estValue: 30, paid: 0, paidPriced: 0 })).toEqual({ diff: 30, diffPct: null, coverage: 1 });
   });
 });
 

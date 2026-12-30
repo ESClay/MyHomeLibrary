@@ -83,6 +83,15 @@ test("choose a region, lend a copy, see it overdue, then read the stats", async 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 
+  // The insurance inventory lists the copy, unpriced, and downloads it as a spreadsheet.
+  await page.getByRole("link", { name: "Insurance inventory" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Insurance inventory" })).toBeVisible();
+  await expect(page.getByRole("row", { name: new RegExp(title) })).toContainText("Not priced");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download spreadsheet" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^insurance-inventory-.*\d{4}-\d{2}-\d{2}\.csv$/);
+  const inventoryOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(inventoryOverflow).toBeLessThanOrEqual(1);
+
   // Return it, then remove the book so the account stays clean.
   await page.goto(bookUrl);
   await page.getByRole("button", { name: "Mark returned" }).click();

@@ -71,8 +71,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <LocaleProvider locale={locale}>
-    <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-sidebar-border bg-sidebar p-5 md:flex">
+    <div className="min-h-dvh md:flex print:block print:min-h-0">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-sidebar-border bg-sidebar p-5 md:flex print:hidden">
         <div className="flex items-center gap-2.5 px-1 pt-1">
           <BrandMark />
           <Wordmark />
@@ -83,15 +83,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </Suspense>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <header className="sticky top-0 z-30 border-b bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden print:hidden">
           <div className="flex h-14 items-center gap-3">
             <BrandMark className="size-8" />
             <LibrarySwitcher libraries={libraries} currentId={current.id} />
             <ProfileLink />
           </div>
         </header>
-        <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:py-10 md:pb-10">
+        <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-10 md:py-10 md:pb-10 print:p-0">
           <Suspense fallback={null}>
             <FinishedJobNotice userId={user.id} />
           </Suspense>
