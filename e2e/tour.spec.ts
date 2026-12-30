@@ -131,7 +131,7 @@ test("an existing account gets the offer, not the walkthrough", async ({ page })
   await expect.poll(async () => (await savedState())?.tour_state).toBe("done");
 });
 
-test("a new feature guide plays once, ahead of the offer", async ({ page }) => {
+test("new feature guides play once, in one run, ahead of the offer", async ({ page }) => {
   await setState("offered", []);
   await signIn(page);
   await page.goto("/library");
@@ -142,6 +142,14 @@ test("a new feature guide plays once, ahead of the offer", async ({ page }) => {
   await expect(card(page).getByRole("heading", { name: "Keep a copy" })).toBeVisible();
   await expect(card(page)).toHaveAttribute("data-settled", "true");
   await expect(page.getByTestId("tour-spotlight")).not.toHaveAttribute("data-target");
+  await card(page).getByRole("button", { name: "Next" }).click();
+  await expect(card(page).getByRole("heading", { name: "New: report an issue" })).toBeVisible();
+  await expect(page.getByTestId("tour-spotlight")).toHaveAttribute("data-target", "profile-report");
+  await card(page).getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(/\/settings\/report$/);
+  // Reporting may not be set up here: then there is no form to point at and the card settles in the middle.
+  await expect(card(page).getByRole("heading", { name: "What to send" })).toBeVisible();
+  await expect(card(page)).toHaveAttribute("data-settled", "true");
   await card(page).getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/library$/);
   await expect.poll(savedState).toEqual({ tour_state: "offered", guides_seen: GUIDE_IDS });

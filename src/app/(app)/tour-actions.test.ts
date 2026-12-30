@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GUIDE_IDS } from "@/lib/guides";
 import { saveTourProgress } from "./tour-actions";
 
 const db = vi.hoisted(() => ({ row: { tour_state: "done", guides_seen: [] as string[] }, saved: null as unknown }));
@@ -38,7 +39,7 @@ describe("saveTourProgress", () => {
   it("marks every guide seen when a new account finishes the walkthrough, not an existing one", async () => {
     db.row.tour_state = "pending";
     await saveTourProgress({ tour: true, guides: [] });
-    expect(db.saved).toEqual({ tour_state: "done", guides_seen: ["insurance-inventory"] });
+    expect(db.saved).toEqual({ tour_state: "done", guides_seen: GUIDE_IDS });
     db.row.tour_state = "offered";
     await saveTourProgress({ tour: true, guides: [] });
     expect(db.saved).toEqual({ tour_state: "done", guides_seen: [] });

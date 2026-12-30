@@ -36,7 +36,7 @@ export const TOUR_STEPS: Step[] = [
     path: "/add",
     target: "add-manual",
     title: "Search or type it in",
-    body: "Search by title, author or ISBN in the box above and pick the match. If no catalogue has the book, choose Enter a book by hand.",
+    body: "You can also search this screen by title, author or ISBN and pick the match. If no catalogue has the book, choose Enter a book by hand.",
   },
   {
     path: "/shelves",
@@ -93,6 +93,24 @@ export const GUIDES: Guide[] = [
         target: "inventory-actions",
         title: "Keep a copy",
         body: "Print it, save it as a PDF or download a spreadsheet for your insurer. Values are eBay asking prices, not an appraisal.",
+      },
+    ],
+  },
+  {
+    id: "report-issue",
+    title: "Report an issue",
+    steps: [
+      {
+        path: "/settings",
+        target: "profile-report",
+        title: "New: report an issue",
+        body: "Something broken, or an idea? Send it from this card on Profile.",
+      },
+      {
+        path: "/settings/report",
+        target: "report-form",
+        title: "What to send",
+        body: "A report says what kind it is, where it happened, a title and the details. It is public on GitHub without your name or email, so leave out private details. You can send 5 a day.",
       },
     ],
   },
@@ -236,6 +254,17 @@ export const HELP: { group: string; topics: HelpTopic[] }[] = [
         steps: [
           "Open Profile. Region and language sets how your dates, numbers and prices read.",
           "The library's price region, under Prices, sets its currency. Only the owner can change it.",
+        ],
+      },
+      {
+        id: "report",
+        title: "Report an issue",
+        guide: "report-issue",
+        steps: [
+          "Open Profile and choose Report an issue.",
+          "Choose the type and the part of the app, then write a title and the details.",
+          "Reports are public on GitHub. Your name and email are not included, but your browser and device type are. Leave out private details.",
+          "Choose Send report. You can send 5 a day. If reporting is not set up yet, the page says so.",
         ],
       },
     ],
